@@ -2,6 +2,14 @@
 document.addEventListener('click', function (event) {
    var link = event.target.closest && event.target.closest('a[data-yt]');
 
+   // YouTube refuses to play inside pages opened from a computer's disk (error 153),
+   // so there the link simply opens the video on YouTube
+   if (link && location.protocol === 'file:') {
+      link.target = '_blank';
+      link.rel = 'noopener';
+      return;
+   }
+
    if (!link || event.ctrlKey || event.metaKey || event.shiftKey) {
       return;
    }
