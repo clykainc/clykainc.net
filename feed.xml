@@ -1,36 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
-    <title>Clykainc</title>
+    <title>Nicholas Clay</title>
     <link href="https://clykainc.net/feed.xml" rel="self" />
     <link href="https://clykainc.net" />
-    <updated>2026-10-07T19:21:07-04:00</updated>
+    <updated>2026-12-18T13:33:21-05:00</updated>
     <author>
         <name>Nicholas Clay</name>
     </author>
     <id>https://clykainc.net</id>
 
     <entry>
-        <title>Test Test Post</title>
+        <title>Let&#x27;s Talk About Theo Pourchaire&#x27;s Formula E Signing</title>
         <author>
             <name>Nicholas Clay</name>
         </author>
-        <link href="https://clykainc.net/test-test-post/"/>
-        <id>https://clykainc.net/test-test-post/</id>
+        <link href="https://clykainc.net/lets-talk-about-theo-pourchaires-formula-e-signing/"/>
+        <id>https://clykainc.net/lets-talk-about-theo-pourchaires-formula-e-signing/</id>
+            <category term="Formula E"/>
 
-        <updated>2026-10-07T19:21:07-04:00</updated>
-            <summary></summary>
-        <content></content>
-    </entry>
-    <entry>
-        <title>Test post</title>
-        <author>
-            <name>Nicholas Clay</name>
-        </author>
-        <link href="https://clykainc.net/test-post/"/>
-        <id>https://clykainc.net/test-post/</id>
-
-        <updated>2026-10-07T19:18:58-04:00</updated>
-            <summary></summary>
-        <content></content>
+        <updated>2026-12-18T13:33:21-05:00</updated>
+            <summary type="html">
+                <![CDATA[
+                    Theo Pourchaire has had one of the most unlucky careers outcomes. Finally after years of trying to break into a major single seater series, Pouchaire's opportunity in a full time seat within Formula E has arrived. This time with Formula E's newest team Opel. Placed&hellip;
+                ]]>
+            </summary>
+        <content type="html">
+            <![CDATA[
+                
+  <p>
+    Theo Pourchaire has had one of the most unlucky careers outcomes. Finally after years of trying to break into a major single seater series, Pouchaire's opportunity in a full time seat within Formula E has arrived. This time with Formula E's newest team Opel. Placed in high regard across the paddock, Theo Pourchaire is going to look to prove why he deserves to not only have a seat on the grid for years to come, but to have the opportunity to lead a brand new operation into the future.
+  </p>
+            ]]>
+        </content>
     </entry>
 </feed>

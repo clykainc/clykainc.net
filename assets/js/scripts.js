@@ -1,38 +1,185 @@
-/* Heritage Speed theme: tag filter buttons on the Racing and Videos pages.
-   Buttons are built from the tags on the posts shown, so new series
-   (a new tag) get a button automatically. */
-(function () {
-    document.querySelectorAll('.js-filters').forEach(function (bar) {
-        var block = bar.closest('.block');
-        var list = block && block.querySelector('.js-filterable');
-        if (!list) return;
-        var items = Array.prototype.slice.call(list.children);
-        var exclude = (bar.getAttribute('data-exclude') || '').toLowerCase();
-        var counts = {};
-        items.forEach(function (item) {
-            (item.getAttribute('data-tags') || '').split('|').forEach(function (t) {
-                t = t.trim();
-                if (t && t.toLowerCase() !== exclude) counts[t] = (counts[t] || 0) + 1;
-            });
-        });
-        var names = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; }).slice(0, 6);
-        if (!names.length) { bar.remove(); return; }
+// Nothing loads from YouTube's player until someone presses play
+document.addEventListener('click', function (event) {
+   var link = event.target.closest && event.target.closest('a[data-yt]');
 
-        function makeButton(label, value, pressed) {
-            var b = document.createElement('button');
-            b.type = 'button';
-            b.textContent = label;
-            b.setAttribute('aria-pressed', pressed ? 'true' : 'false');
-            b.addEventListener('click', function () {
-                bar.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-                items.forEach(function (item) {
-                    var tags = (item.getAttribute('data-tags') || '').split('|');
-                    item.hidden = !(value === null || tags.indexOf(value) !== -1);
-                });
-            });
-            bar.appendChild(b);
-        }
-        makeButton('All', null, true);
-        names.forEach(function (n) { makeButton(n, n, false); });
-    });
+   if (!link || event.ctrlKey || event.metaKey || event.shiftKey) {
+      return;
+   }
+
+   event.preventDefault();
+   var frame = document.createElement('iframe');
+   frame.className = 'yt';
+   frame.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(link.dataset.yt) + '?autoplay=1&rel=0';
+   frame.title = link.getAttribute('aria-label');
+   frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+   frame.allowFullscreen = true;
+   frame.referrerPolicy = 'strict-origin-when-cross-origin';
+   link.replaceWith(frame);
+   frame.focus();
+});
+
+// Marks the current section in the automatic menu
+document.querySelectorAll('header.site nav a').forEach(function (link) {
+   if (link.href.replace(/index\.html$/, '') === location.href.split(/[?#]/)[0].replace(/index\.html$/, '')) {
+      link.setAttribute('aria-current', 'page');
+   }
+});
+
+// The race car: one lap when the track first comes into view, forward as you scroll, and over to whichever section you point at
+(function () {
+   var map = document.querySelector('.map');
+   var car = map && map.querySelector('.car');
+   var lap = document.getElementById('lap');
+
+   if (!car || !lap || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+   }
+
+   var length = lap.getTotalLength();
+   var now = 0, target = 0, speed = 0, last = 0, frame = 0, scrolled = scrollY;
+
+   function place() {
+      var at = now % length;
+      var back = lap.getPointAtLength((at - 13 + length) % length);
+      var front = lap.getPointAtLength((at + 13) % length);
+      var angle = Math.atan2(front.y - back.y, front.x - back.x) * 180 / Math.PI;
+      car.setAttribute('transform', 'translate(' + (front.x + back.x) / 2 + ' ' + (front.y + back.y) / 2 + ') rotate(' + angle + ')');
+   }
+
+   function drive(time) {
+      var seconds = Math.min((time - last) / 1000, .05);
+      var left = target - now;
+      last = time;
+      // accelerate gently, then brake for the stopping point
+      speed = Math.min(speed + 900 * seconds, 620, left * 3 + 12);
+      now = Math.min(now + speed * seconds, target);
+      place();
+
+      if (target - now > .5) {
+         frame = requestAnimationFrame(drive);
+      } else {
+         frame = 0;
+         speed = 0;
+      }
+   }
+
+   function go(distance) {
+      target = distance;
+
+      if (!frame && target - now > .5) {
+         last = performance.now();
+         frame = requestAnimationFrame(drive);
+      }
+   }
+
+   addEventListener('scroll', function () {
+      var moved = Math.abs(scrollY - scrolled);
+      scrolled = scrollY;
+      go(Math.min(Math.max(target, now) + moved * 1.6, now + length));
+   }, { passive: true });
+
+   map.querySelectorAll('[data-sector]').forEach(function (link) {
+      function visit() {
+         var stop = (+link.dataset.sector + .5) / 4 * length;
+         go(now + (stop - now % length + length) % length);
+      }
+
+      link.addEventListener('pointerenter', function (event) {
+         if (event.pointerType === 'mouse') { visit(); }
+      });
+      link.addEventListener('focus', visit);
+      link.addEventListener('visit', visit);
+   });
+
+   place();
+
+   if ('IntersectionObserver' in window) {
+      var watch = new IntersectionObserver(function (entries) {
+         if (entries[0].isIntersecting) {
+            watch.disconnect();
+            go(Math.max(target, now + length));
+         }
+      }, { threshold: .4 });
+      watch.observe(map);
+   } else {
+      go(length);
+   }
+})();
+
+// The white dots: each section's short explanation appears while it is highlighted
+(function () {
+   var ring = document.querySelector('.ring');
+
+   if (!ring) {
+      return;
+   }
+
+   var map = ring.querySelector('.map');
+   var links = [].slice.call(map.querySelectorAll('[data-sector]'));
+   var touch = false;
+
+   function show(link) {
+      ring.querySelectorAll('.tip').forEach(function (tip) {
+         tip.classList.toggle('on', !!link && tip.dataset.tip === link.dataset.sector);
+      });
+      links.forEach(function (other) { other.classList.toggle('on', other === link); });
+      map.classList.toggle('picking', !!link);
+      ring.classList.toggle('told', !!link);
+   }
+
+   map.addEventListener('pointerdown', function (event) { touch = event.pointerType !== 'mouse'; });
+
+   links.forEach(function (link) {
+      link.addEventListener('pointerenter', function (event) {
+         if (event.pointerType === 'mouse') { show(link); }
+      });
+      link.addEventListener('pointerleave', function (event) {
+         if (event.pointerType === 'mouse') { show(null); }
+      });
+      link.addEventListener('focus', function () {
+         if (link.matches(':focus-visible')) { show(link); }
+      });
+      link.addEventListener('blur', function () { show(null); });
+      // a finger cannot hover, so tapping a dot explains and tapping the section opens it
+      link.addEventListener('click', function (event) {
+         if (touch && event.target.closest('.dot')) {
+            event.preventDefault();
+            show(link);
+            link.dispatchEvent(new CustomEvent('visit'));
+         }
+      });
+   });
+})();
+
+// Light and dark: follows the device until the visitor picks one with the button
+(function () {
+   var root = document.documentElement;
+   var button = document.querySelector('.mode');
+   var device = matchMedia('(prefers-color-scheme: dark)');
+
+   if (!button) {
+      return;
+   }
+
+   function isDark() {
+      var scheme = getComputedStyle(root).colorScheme;
+      return scheme === 'dark' || (scheme !== 'light' && device.matches);
+   }
+
+   function label() {
+      var dark = isDark();
+      button.classList.toggle('is-dark', dark);
+      button.setAttribute('aria-label', dark ? button.dataset.light : button.dataset.dark);
+   }
+
+   button.addEventListener('click', function () {
+      var next = isDark() ? 'light' : 'dark';
+      root.dataset.theme = next;
+      try { localStorage.setItem('color-mode', next); } catch (error) {}
+      label();
+   });
+
+   if (device.addEventListener) { device.addEventListener('change', label); }
+   new MutationObserver(label).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+   label();
 })();
