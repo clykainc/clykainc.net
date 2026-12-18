@@ -97,6 +97,8 @@ header.site .active a,header.site a[aria-current]{color:var(--go);border-color:v
 .map .ring-out{fill:none;stroke:#fff;stroke-width:2;opacity:0;transform:scale(.5);transition:transform .2s,opacity .2s}
 .map a:hover .ring-out,.map a:focus-visible .ring-out,.map a.on .ring-out{opacity:1;transform:none}
 .track .map.picking a:not(.on){opacity:.4}
+.track .map > use{transition:opacity .15s}
+.track .map:hover > use,.track .map.picking > use,.track .map:has(a:focus-visible) > use{opacity:.4}
 .tip{text-wrap:balance;position:absolute;margin:0;width:210px;color:#fff;font-size:17px;line-height:1.4;font-weight:500;opacity:0;transition:opacity .2s;pointer-events:none}
 .tip.on{opacity:1}
 .tip0{right:97%;bottom:54%;text-align:right}
