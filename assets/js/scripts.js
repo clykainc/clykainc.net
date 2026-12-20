@@ -191,3 +191,39 @@ document.querySelectorAll('header.site nav a').forEach(function (link) {
    new MutationObserver(label).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
    label();
 })();
+
+// The reading battery: charges as an article is read, from the title to the last line
+(function () {
+   var meter = document.querySelector('.charge');
+   var article = document.querySelector('.post');
+
+   if (!meter || !article) {
+      return;
+   }
+
+   var label = meter.querySelector('span');
+   var waiting = false;
+
+   function update() {
+      waiting = false;
+      var box = article.getBoundingClientRect();
+      var start = box.top + scrollY;
+      var span = Math.max(box.height - innerHeight * .6, 1);
+      var level = Math.min(Math.max((scrollY + innerHeight * .4 - start) / span, 0), 1);
+      var shown = scrollY > start + 120 && box.height > innerHeight * 1.2;
+      meter.style.setProperty('--level', level.toFixed(3));
+      meter.classList.toggle('on', shown);
+      label.textContent = Math.round(level * 100) + '%';
+   }
+
+   function soon() {
+      if (!waiting) {
+         waiting = true;
+         requestAnimationFrame(update);
+      }
+   }
+
+   addEventListener('scroll', soon, { passive: true });
+   addEventListener('resize', soon);
+   update();
+})();
