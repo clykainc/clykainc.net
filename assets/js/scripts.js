@@ -227,3 +227,96 @@ document.querySelectorAll('header.site nav a').forEach(function (link) {
    addEventListener('resize', soon);
    update();
 })();
+
+// Season strip: marks past rounds and the next race, using the visitor's own date
+(function () {
+   var band = document.querySelector('.season');
+
+   if (!band) {
+      return;
+   }
+
+   var now = new Date();
+   var today = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+   var rounds = [].slice.call(band.querySelectorAll('li[data-date]'));
+   var next = null;
+   var fill = function (text, values) {
+      values.forEach(function (value) { text = text.replace('%s', value); });
+      return text;
+   };
+
+   rounds.forEach(function (round) {
+      if (round.dataset.date < today) {
+         round.classList.add('past');
+      } else if (!next) {
+         next = round;
+      }
+   });
+
+   var line = band.querySelector('[data-season-next]');
+
+   if (!next) {
+      line.textContent = band.dataset.done;
+      return;
+   }
+
+   next.classList.add('next');
+   var parts = next.dataset.date.split('-');
+   var days = Math.round((new Date(+parts[0], parts[1] - 1, +parts[2]) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+   var when = days === 0 ? band.dataset.today : days === 1 ? band.dataset.tomorrow : fill(band.dataset.in, [days]);
+   line.textContent = fill(band.dataset.next, [next.dataset.n, next.dataset.place, next.dataset.label]) + ', ' + when;
+
+   if (next.dataset.flag) {
+      var flag = document.createElement('img');
+      flag.className = 'flag';
+      flag.src = next.dataset.flag;
+      flag.alt = '';
+      flag.width = 20;
+      flag.height = 15;
+      line.prepend(flag);
+   }
+
+   // keep the next race in view when the strip scrolls sideways
+   var strip = band.querySelector('.season-strip');
+   strip.scrollLeft = Math.max(0, next.offsetLeft - strip.clientWidth / 2);
+})();
+
+// Topic filters on the Formula E page
+(function () {
+   var bar = document.querySelector('.filters');
+
+   if (!bar || bar.querySelectorAll('button').length < 2) {
+      return;
+   }
+
+   var items = [].slice.call(document.querySelectorAll('main [data-topics]'));
+   var groups = [].slice.call(document.querySelectorAll('main .kind'));
+   var empty = document.querySelector('.filters-empty');
+   bar.hidden = false;
+
+   bar.addEventListener('click', function (event) {
+      var button = event.target.closest('button');
+
+      if (!button) {
+         return;
+      }
+
+      var topic = button.dataset.topic;
+      bar.querySelectorAll('button').forEach(function (other) {
+         other.setAttribute('aria-pressed', other === button ? 'true' : 'false');
+      });
+      items.forEach(function (item) {
+         item.hidden = !!topic && (' ' + item.dataset.topics + ' ').indexOf(' ' + topic + ' ') < 0;
+      });
+
+      var shown = 0;
+      groups.forEach(function (group) {
+         var visible = group.querySelectorAll('[data-topics]:not([hidden])').length;
+         group.hidden = !visible;
+         shown += visible;
+      });
+
+      empty.hidden = shown > 0;
+      empty.textContent = shown ? '' : empty.dataset.empty.replace('%s', button.textContent);
+   });
+})();
