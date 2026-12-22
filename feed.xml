@@ -3,12 +3,33 @@
     <title>Nicholas Clay</title>
     <link href="https://clykainc.net/feed.xml" rel="self" />
     <link href="https://clykainc.net" />
-    <updated>2026-12-18T14:12:16-05:00</updated>
+    <updated>2026-12-21T23:17:22-05:00</updated>
     <author>
         <name>Nicholas Clay</name>
     </author>
     <id>https://clykainc.net</id>
 
+    <entry>
+        <title>The Dichotomy Of Video Game Addiction </title>
+        <author>
+            <name>Nicholas Clay</name>
+        </author>
+        <link href="https://clykainc.net/the-dichotomy-of-video-game-addiction/"/>
+        <id>https://clykainc.net/the-dichotomy-of-video-game-addiction/</id>
+            <category term="Blog"/>
+
+        <updated>2026-12-20T01:14:30-05:00</updated>
+            <summary type="html">
+                <![CDATA[
+                    This is a test to see what I have filled in
+                ]]>
+            </summary>
+        <content type="html">
+            <![CDATA[
+                <p>This is a test to see what I have filled in</p>
+            ]]>
+        </content>
+    </entry>
     <entry>
         <title>Was the 2025 Formula E Preseason a Nothing Burger?</title>
         <author>

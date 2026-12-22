@@ -320,3 +320,108 @@ document.querySelectorAll('header.site nav a').forEach(function (link) {
       empty.textContent = shown ? '' : empty.dataset.empty.replace('%s', button.textContent);
    });
 })();
+
+// Sketches open large in a viewer, with arrows to move between them
+(function () {
+   var box = document.querySelector('.lightbox');
+   var links = [].slice.call(document.querySelectorAll('a[data-sketch]'));
+
+   if (!box || !links.length || typeof box.showModal !== 'function') {
+      return;
+   }
+
+   var img = box.querySelector('img');
+   var title = box.querySelector('h2');
+   var meta = box.querySelector('.lb-meta');
+   var more = box.querySelector('.lb-more');
+   var prev = box.querySelector('.lb-prev');
+   var next = box.querySelector('.lb-next');
+   var at = 0, opener = null;
+
+   function show(i) {
+      at = (i + links.length) % links.length;
+      var link = links[at];
+      img.removeAttribute('srcset');
+      img.src = link.dataset.src;
+
+      if (link.dataset.srcset) {
+         img.srcset = link.dataset.srcset;
+         img.sizes = '90vw';
+      }
+
+      img.width = link.dataset.w;
+      img.height = link.dataset.h;
+      img.alt = link.querySelector('img').alt;
+      title.textContent = link.dataset.title;
+      meta.textContent = link.dataset.date + (link.dataset.medium ? '. ' + box.dataset.drawn.replace('%s', link.dataset.medium) : '');
+      more.hidden = !link.dataset.more;
+      more.href = link.href;
+      prev.hidden = next.hidden = links.length < 2;
+   }
+
+   links.forEach(function (link, i) {
+      link.addEventListener('click', function (event) {
+         if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) {
+            return;
+         }
+
+         event.preventDefault();
+         opener = link;
+         show(i);
+         box.showModal();
+      });
+   });
+
+   prev.addEventListener('click', function () { show(at - 1); });
+   next.addEventListener('click', function () { show(at + 1); });
+   box.querySelector('.lb-close').addEventListener('click', function () { box.close(); });
+   box.addEventListener('click', function (event) {
+      if (event.target === box) {
+         box.close();
+      }
+   });
+   box.addEventListener('keydown', function (event) {
+      if (event.key === 'ArrowLeft') { show(at - 1); }
+      if (event.key === 'ArrowRight') { show(at + 1); }
+   });
+   box.addEventListener('close', function () {
+      if (opener) {
+         opener.focus();
+      }
+   });
+
+   // swipe on phones
+   var startX = null;
+   box.addEventListener('touchstart', function (event) { startX = event.touches[0].clientX; }, { passive: true });
+   box.addEventListener('touchend', function (event) {
+      if (startX === null) { return; }
+      var moved = event.changedTouches[0].clientX - startX;
+      if (Math.abs(moved) > 50) { show(at + (moved < 0 ? 1 : -1)); }
+      startX = null;
+   });
+})();
+
+// Contents list for long posts (three or more sections)
+(function () {
+   var nav = document.querySelector('.contents');
+   var heads = nav ? [].slice.call(document.querySelectorAll('.entry h2')) : [];
+
+   if (heads.length < 3) {
+      return;
+   }
+
+   var list = nav.querySelector('ol');
+   heads.forEach(function (head, i) {
+      if (!head.id) {
+         head.id = (head.textContent.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'section') + '-' + (i + 1);
+      }
+
+      var item = document.createElement('li');
+      var link = document.createElement('a');
+      link.href = '#' + head.id;
+      link.textContent = head.textContent;
+      item.appendChild(link);
+      list.appendChild(item);
+   });
+   nav.hidden = false;
+})();
