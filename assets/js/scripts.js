@@ -479,3 +479,49 @@ document.querySelectorAll('header.site nav a').forEach(function (link) {
       line.scrollLeft = Math.max(0, here.offsetLeft - line.clientWidth / 2 + here.offsetWidth / 2);
    }
 })();
+
+// Uses page: filter by group, and hide or show retired gear
+(function () {
+   var bar = document.querySelector('.uses-filters');
+
+   if (!bar) {
+      return;
+   }
+
+   var items = [].slice.call(document.querySelectorAll('.uses-item'));
+   var groups = [].slice.call(document.querySelectorAll('.uses-group'));
+   var toggle = bar.querySelector('input');
+   var topic = '';
+
+   function apply() {
+      var old = toggle ? toggle.checked : true;
+      items.forEach(function (item) {
+         item.hidden = (topic && item.dataset.topics !== topic) || (!old && item.dataset.state === 'retired');
+      });
+      groups.forEach(function (group) {
+         group.hidden = !group.querySelector('.uses-item:not([hidden])');
+      });
+   }
+
+   bar.hidden = groups.length < 2 && !toggle;
+   bar.querySelectorAll('button').forEach(function (button) {
+      button.hidden = groups.length < 2;
+   });
+   bar.addEventListener('click', function (event) {
+      var button = event.target.closest('button');
+
+      if (!button) {
+         return;
+      }
+
+      topic = button.dataset.topic;
+      bar.querySelectorAll('button').forEach(function (other) {
+         other.setAttribute('aria-pressed', other === button ? 'true' : 'false');
+      });
+      apply();
+   });
+
+   if (toggle) {
+      toggle.addEventListener('change', apply);
+   }
+})();
