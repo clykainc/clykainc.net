@@ -33,6 +33,17 @@ document.querySelectorAll('header.site nav a').forEach(function (link) {
    }
 });
 
+// Inside a section (a post, or the Sketchbook), its menu item stays lit too
+(function () {
+   var inside = document.querySelector('[data-in]');
+   var item = inside && !document.querySelector('header.site nav a[aria-current]') &&
+      document.querySelector('header.site nav li[data-section="' + inside.dataset.in + '"] a');
+
+   if (item) {
+      item.setAttribute('aria-current', 'true');
+   }
+})();
+
 // The race car: one lap when the track first comes into view, forward as you scroll, and over to whichever section you point at
 (function () {
    var map = document.querySelector('.map');
@@ -424,4 +435,47 @@ document.querySelectorAll('header.site nav a').forEach(function (link) {
       list.appendChild(item);
    });
    nav.hidden = false;
+})();
+
+// Project timeline: one year at a time once a project spans more than one
+(function () {
+   var tabs = document.querySelector('.pl-years');
+   var line = document.querySelector('.pline');
+
+   if (!tabs || !line) {
+      return;
+   }
+
+   var list = line.querySelector('ol');
+   var items = [].slice.call(list.children);
+
+   function pick(year) {
+      var shown = 0;
+      items.forEach(function (item) {
+         item.hidden = item.dataset.year !== year;
+         shown += item.hidden ? 0 : 1;
+      });
+      list.style.setProperty('--n', shown);
+      tabs.querySelectorAll('button').forEach(function (button) {
+         button.setAttribute('aria-pressed', button.dataset.year === year ? 'true' : 'false');
+      });
+   }
+
+   tabs.hidden = false;
+   tabs.addEventListener('click', function (event) {
+      var button = event.target.closest('button');
+      if (button) { pick(button.dataset.year); }
+   });
+   var start = tabs.querySelector('[aria-pressed=true]') || tabs.querySelector('button');
+   pick(start.dataset.year);
+})();
+
+// Project timeline: on a phone, start scrolled to the post being read
+(function () {
+   var line = document.querySelector('.pline');
+   var here = line && line.querySelector('li.here');
+
+   if (here && line.scrollWidth > line.clientWidth) {
+      line.scrollLeft = Math.max(0, here.offsetLeft - line.clientWidth / 2 + here.offsetWidth / 2);
+   }
 })();
